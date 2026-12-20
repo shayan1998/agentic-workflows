@@ -26,7 +26,7 @@ All skills are prefixed with `awf-` (configured in `config/targets.json`) so the
 ## Available Workflows
 
 > **End-to-end lifecycle:**
-> - **Feature path:** `awf-explore` → `awf-rfc` → `awf-task-generator` → `awf-feature` → `awf-pr-review` ↔ `awf-pr-resolve`
+> - **Feature path:** `awf-explore` → `awf-rfc` *(→ `awf-adr`)* → `awf-task-generator` → `awf-feature` → `awf-pr-review` ↔ `awf-pr-resolve`
 > - **Bug / incident path:** `awf-bug-reporter` → `awf-bug-fix` *(or `awf-hotfix` for prod)* → `awf-pr-review` ↔ `awf-pr-resolve`
 > - **Maintenance path:** `awf-explore` → `awf-refactor` → `awf-pr-review` ↔ `awf-pr-resolve`
 
@@ -34,6 +34,7 @@ All skills are prefixed with `awf-` (configured in `config/targets.json`) so the
 | :--- | :--- | :--- | :--- |
 | **Explore** | `awf-explore` | [Flow & Diagram](./skills/awf-explore/README.md) | Read-only codebase/module exploration: architecture, entry points, data flow (with Mermaid diagram), conventions, tests, dependencies, and gotchas. |
 | **Design** | `awf-rfc` | [Flow & Diagram](./skills/awf-rfc/README.md) | Read-only by default RFC / tech spec for big decisions: compares 2–3 real options, pros/cons, side effects, migration & rollback plan, and high-level task chunks. Feeds into `awf-task-generator`. |
+| **Record** | `awf-adr` | [Flow & Diagram](./skills/awf-adr/README.md) | Architecture Decision Records: checks if a decision deserves one, follows existing `adr/` / `decisions/` conventions, picks a template (Nygard default, MADR, ITD, and more), writes context/decision/consequences, and supersedes old ADRs instead of editing them silently. |
 | **Intake** | `awf-task-generator` | [Flow & Diagram](./skills/awf-task-generator/README.md) | Read-only collaborative discovery + repo/docs research → structured task (scope, out of scope, `AC`, `DoD`, estimate, flags/analytics/migrations) → publish to Jira / GitLab / GitHub or copy-paste. Feeds into `awf-feature`. |
 | **Intake** | `awf-bug-reporter` | [Flow & Diagram](./skills/awf-bug-reporter/README.md) | Read-only bug investigation: repro steps (with browser fallback), suspected root cause, blast radius & regression watchpoints (so fixing won't break the app) → publish `Bug` to Jira / GitLab / GitHub or copy-paste. Feeds into `awf-bug-fix`. |
 | **Build** | `awf-feature` | [Flow & Diagram](./skills/awf-feature/README.md) | Five-phase multi-role feature workflow (any domain mix, not limited to front/back): repo scan & PM scoping (gap detection + cohesive per-domain briefs + AC) → optional shared contract → parallel domain implementation agents → QA loop against AC → GitLab MR via `glab`. |
@@ -263,7 +264,6 @@ Planned workflows to build next (removed from this list once implemented):
 - [ ] **`awf-audit-security`** — Read-only targeted security audit (auth/permissions, XSS/injection, secrets/PII in logs, `npm audit` / risky dependencies).
 - [ ] **`awf-upgrade`** — Safe dependency or framework upgrade (review breaking changes, update, fix breakages, verify build/tests/UI, open MR).
 - [ ] **`awf-doc`** — Generate or update concise, accurate documentation (READMEs, module docs, API/usage guides) directly from the codebase.
-- [ ] **`awf-adr`** — Draft and record concise Architecture Decision Records (context, decision, alternatives considered, consequences) in the repository.
 
 ## License
 
