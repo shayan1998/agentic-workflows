@@ -1,0 +1,14 @@
+{
+  "name": "agentic-workflows",
+  "description": "Portable, model-agnostic agentic workflow skills for Antigravity, Codex, Claude Code, and Cursor.",
+  "owner": {
+    "name": "Shayan Mirzaie"
+  },
+  "plugins": [
+    {
+      "name": "agentic-workflows",
+      "source": "./",
+      "description": "Portable, model-agnostic agentic workflow skills for Antigravity, Codex, Claude Code, and Cursor."
+    }
+  ]
+}

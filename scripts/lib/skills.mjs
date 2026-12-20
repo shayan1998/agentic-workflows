@@ -20,6 +20,8 @@ export const TARGETS_FILE = path.join(REPO_ROOT, 'config', 'targets.json');
 export const PACKAGE_FILE = path.join(REPO_ROOT, 'package.json');
 export const MANAGED_MARKER = '.awf-managed.json';
 export const MANAGED_BY = 'agentic-workflows';
+/** The master router skill: exempt from the prefix rule and always installed. */
+export const ROUTER_SKILL = 'using-awf';
 
 /** @returns {TargetsFile} */
 export function loadTargetsConfig() {

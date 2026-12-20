@@ -1,0 +1,5 @@
+{
+  "name": "agentic-workflows",
+  "version": "0.1.0",
+  "description": "Portable, model-agnostic agentic workflow skills for Antigravity, Codex, Claude Code, and Cursor."
+}

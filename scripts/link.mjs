@@ -12,6 +12,7 @@ import {
   isInsideNodeModules,
   loadPackageMeta,
   loadTargetsConfig,
+  ROUTER_SKILL,
 } from './lib/skills.mjs';
 
 /**
@@ -122,7 +123,8 @@ Commands:
 
 Options:
   --tools <list|all>   Comma-separated tools: ${availableTools.join(', ')} (default: all)
-  --skills <list|all>  Comma-separated skill names to install/remove (default: all)
+  --skills <list|all>  Comma-separated skill names to install/remove (default: all;
+                       install always includes the using-awf router)
   --project <path>     Install into a single project directory (e.g. --project .)
   --copy               Copy skill folders instead of creating symlinks/junctions
   --symlink            Force symlinks/junctions even when running from node_modules
@@ -270,6 +272,14 @@ function main() {
         );
         process.exit(1);
       }
+    }
+  }
+
+  // The router is useless when missing and harmless when its targets are, so always install it.
+  if (!options.unlink && options.skills !== 'all' && !options.skills.includes(ROUTER_SKILL)) {
+    const router = allSkills.find((s) => s.dirName === ROUTER_SKILL);
+    if (router) {
+      selectedSkills.push(router);
     }
   }
 

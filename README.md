@@ -4,7 +4,7 @@ Portable, model-agnostic, human-in-the-loop agentic workflow skills built on the
 
 Write a workflow **once** and run it with any model or subscription across **Antigravity**, **Codex**, **Claude Code**, and **Cursor** — on **macOS, Linux, and Windows** — either **globally** or inside a **single project**.
 
-All skills are prefixed with `awf-` (configured in `config/targets.json`) so they never collide with normal repository skills.
+All skills are prefixed with `awf-` (configured in `config/targets.json`) so they never collide with normal repository skills. The one exception is the `using-awf` router.
 
 ## Contents
 
@@ -12,6 +12,7 @@ All skills are prefixed with `awf-` (configured in `config/targets.json`) so the
   - [Example Usage](#example-usage)
 - [Requirements](#requirements)
 - [Installation](#installation)
+  - [Install as a Plugin (recommended)](#install-as-a-plugin-recommended)
 - [Install Into a Single Project Only](#install-into-a-single-project-only)
 - [OS-Specific Setup (macOS, Linux, Windows)](#os-specific-setup-macos-linux-windows)
 - [Target Paths](#target-paths-configtargetsjson)
@@ -19,14 +20,23 @@ All skills are prefixed with `awf-` (configured in `config/targets.json`) so the
 - [CLI Reference](#cli-reference)
 - [Design Principles](#design-principles)
 - [Adding a New Workflow](#adding-a-new-workflow)
+- [Releasing](#releasing)
 - [Next Steps (Roadmap)](#next-steps-roadmap)
 
 ---
 
 ## Available Workflows
 
+> **Don't want to memorize these?** Use the master router **`using-awf`**. Invoke it once per session and it routes every task to the right `awf-` skill, suggests the next step, and never blocks if a skill isn't installed. Add this line to your project's `AGENTS.md` (or `CLAUDE.md`) to have it run in every session:
+>
+> ```markdown
+> At the start of every session, invoke the `using-awf` skill and follow it.
+> ```
+>
+> See [its overview](./skills/using-awf/README.md).
+
 > **End-to-end lifecycle:**
-> - **Feature path:** `awf-explore` → `awf-rfc` → `awf-task-generator` → `awf-feature` → `awf-pr-review` ↔ `awf-pr-resolve`
+> - **Feature path:** `awf-explore` → `awf-rfc` *(→ `awf-adr`)* → `awf-task-generator` → `awf-feature` → `awf-pr-review` ↔ `awf-pr-resolve`
 > - **Bug / incident path:** `awf-bug-reporter` → `awf-bug-fix` *(or `awf-hotfix` for prod)* → `awf-pr-review` ↔ `awf-pr-resolve`
 > - **Maintenance path:** `awf-explore` → `awf-refactor` → `awf-pr-review` ↔ `awf-pr-resolve`
 
@@ -34,6 +44,7 @@ All skills are prefixed with `awf-` (configured in `config/targets.json`) so the
 | :--- | :--- | :--- | :--- |
 | **Explore** | `awf-explore` | [Flow & Diagram](./skills/awf-explore/README.md) | Read-only codebase/module exploration: architecture, entry points, data flow (with Mermaid diagram), conventions, tests, dependencies, and gotchas. |
 | **Design** | `awf-rfc` | [Flow & Diagram](./skills/awf-rfc/README.md) | Read-only by default RFC / tech spec for big decisions: compares 2–3 real options, pros/cons, side effects, migration & rollback plan, and high-level task chunks. Feeds into `awf-task-generator`. |
+| **Record** | `awf-adr` | [Flow & Diagram](./skills/awf-adr/README.md) | Architecture Decision Records: checks if a decision deserves one, follows existing `adr/` / `decisions/` conventions, picks a template (Nygard default, MADR, ITD, and more), writes context/decision/consequences, and supersedes old ADRs instead of editing them silently. |
 | **Intake** | `awf-task-generator` | [Flow & Diagram](./skills/awf-task-generator/README.md) | Read-only collaborative discovery + repo/docs research → structured task (scope, out of scope, `AC`, `DoD`, estimate, flags/analytics/migrations) → publish to Jira / GitLab / GitHub or copy-paste. Feeds into `awf-feature`. |
 | **Intake** | `awf-bug-reporter` | [Flow & Diagram](./skills/awf-bug-reporter/README.md) | Read-only bug investigation: repro steps (with browser fallback), suspected root cause, blast radius & regression watchpoints (so fixing won't break the app) → publish `Bug` to Jira / GitLab / GitHub or copy-paste. Feeds into `awf-bug-fix`. |
 | **Build** | `awf-feature` | [Flow & Diagram](./skills/awf-feature/README.md) | Five-phase multi-role feature workflow (any domain mix, not limited to front/back): repo scan & PM scoping (gap detection + cohesive per-domain briefs + AC) → optional shared contract → parallel domain implementation agents → QA loop against AC → GitLab MR via `glab`. |
@@ -67,7 +78,46 @@ To preview how a workflow works right in chat (including its flow diagram) witho
 
 ## Installation
 
-You can install these workflows either **directly from GitHub** (no manual clone) or by **cloning and linking** (best if you want live updates via `git pull` or plan to edit workflows).
+You can install these workflows as a **native plugin** in each agent (recommended), **directly from GitHub** with `npx` (no manual clone), or by **cloning and linking** (best if you want live updates via `git pull` or plan to edit workflows).
+
+### Install as a Plugin (recommended)
+
+Each agent installs and updates the workflows through its own plugin system, straight from this repository.
+
+**Claude Code**
+
+```text
+/plugin marketplace add shayan1998/agentic-workflows
+/plugin install agentic-workflows@agentic-workflows
+```
+
+On Claude Code 2.1.275 or later this also works in one step: `/plugin install agentic-workflows --marketplace shayan1998/agentic-workflows`.
+
+**Codex**
+
+```bash
+codex plugin marketplace add shayan1998/agentic-workflows
+codex plugin add agentic-workflows@agentic-workflows   # or pick it from /plugins inside codex
+```
+
+**Antigravity**
+
+```bash
+agy plugin install https://github.com/shayan1998/agentic-workflows
+```
+
+**Gemini CLI**
+
+```bash
+gemini extensions install https://github.com/shayan1998/agentic-workflows
+```
+
+**Cursor** (now *Grok Build*): Cursor has no way for individuals to install a plugin from a GitHub URL yet. Use [Option A](#option-a--install-directly-from-github-npx) with `--tools cursor`. Teams can import this repository as a team marketplace from the Cursor dashboard.
+
+> **Notes**
+> - In Claude Code and Codex, plugin skills are namespaced: they appear as `agentic-workflows:awf-bug-fix`, and so on.
+> - Use **one install method per agent**. Installing the plugin *and* `npx`/linked copies makes every skill appear twice.
+> - Plugin installs are user-wide. For a single repository, use `--project` with `npx` (see [Install Into a Single Project Only](#install-into-a-single-project-only)), or the agent's own project scope where it has one (e.g. `claude plugin install … --scope project`).
 
 ### Option A — Install directly from GitHub (`npx`)
 
@@ -218,7 +268,7 @@ awf [install|uninstall|list] [options]
 | Flag | Description |
 | :--- | :--- |
 | `--tools <list\|all>` | Comma-separated tools: `antigravity,codex,claude,cursor` (default: `all`) |
-| `--skills <list\|all>` | Comma-separated skill names (default: `all`) |
+| `--skills <list\|all>` | Comma-separated skill names (default: `all`). Installing always includes the `using-awf` router. |
 | `--project <path>` | Target a single repository instead of global directories |
 | `--copy` | Copy skill folders instead of symlinking/junctioning |
 | `--symlink` | Force symlinks/junctions even inside `node_modules` |
@@ -244,11 +294,29 @@ awf [install|uninstall|list] [options]
 1. Create `skills/awf-<name>/SKILL.md` with YAML frontmatter (`name` and `description`) and an **Explain Mode** section pointing to `./README.md`.
 2. Create a concise `skills/awf-<name>/README.md` with a Mermaid flow diagram and phases/gates table (enforced by `npm run validate`).
 3. Place templates, checklists, and long docs inside `skills/awf-<name>/references/` and link to them with `./references/...`.
-4. Validate and link:
+4. Add a row for the new skill to the routing table in `skills/using-awf/SKILL.md` (and to its tie-breakers or lifecycle paths if relevant). `npm run validate` fails if the router doesn't mention every `awf-` skill.
+5. Validate and link:
    ```bash
    npm run validate
    npm run link
    ```
+
+No plugin manifest changes are needed: every agent discovers `skills/*/SKILL.md` automatically. `npm run validate` also checks that the generated plugin manifests are up to date.
+
+---
+
+## Releasing
+
+Plugin manifests for every agent (`.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`, `.antigravity-plugin/`, `gemini-extension.json`) are **generated** from `package.json` and `config/plugin.json`. Never edit them by hand.
+
+1. Bump `version` in `package.json` (and edit `config/plugin.json` if plugin metadata changed).
+2. Regenerate the manifests:
+   ```bash
+   npm run build:manifests
+   ```
+3. Commit everything. CI fails if the committed manifests don't match the generator.
+
+Claude Code users only receive an update when the version changes, so bump it on every release.
 
 ---
 
@@ -263,7 +331,6 @@ Planned workflows to build next (removed from this list once implemented):
 - [ ] **`awf-audit-security`** — Read-only targeted security audit (auth/permissions, XSS/injection, secrets/PII in logs, `npm audit` / risky dependencies).
 - [ ] **`awf-upgrade`** — Safe dependency or framework upgrade (review breaking changes, update, fix breakages, verify build/tests/UI, open MR).
 - [ ] **`awf-doc`** — Generate or update concise, accurate documentation (READMEs, module docs, API/usage guides) directly from the codebase.
-- [ ] **`awf-adr`** — Draft and record concise Architecture Decision Records (context, decision, alternatives considered, consequences) in the repository.
 
 ## License
 

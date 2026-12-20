@@ -1,0 +1,27 @@
+{
+  "pluginName": "agentic-workflows",
+  "displayName": "Agentic Workflows (awf)",
+  "author": {
+    "name": "Shayan Mirzaie",
+    "url": "https://github.com/shayan1998"
+  },
+  "keywords": [
+    "workflows",
+    "skills",
+    "human-in-the-loop",
+    "code-review",
+    "bug-fix",
+    "gitlab",
+    "jira"
+  ],
+  "category": "Developer Tools",
+  "marketplace": {
+    "name": "agentic-workflows",
+    "ownerName": "Shayan Mirzaie"
+  },
+  "suggestedPrompts": [
+    "Use awf-explore to map how this repository is structured.",
+    "Use awf-bug-fix to investigate and fix a bug.",
+    "Use awf-pr-review to review my open merge request."
+  ]
+}

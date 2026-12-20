@@ -1,0 +1,27 @@
+{
+  "name": "agentic-workflows",
+  "displayName": "Agentic Workflows (awf)",
+  "description": "Portable, model-agnostic agentic workflow skills for Antigravity, Codex, Claude Code, and Cursor.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Shayan Mirzaie",
+    "url": "https://github.com/shayan1998"
+  },
+  "homepage": "https://github.com/shayan1998/agentic-workflows",
+  "repository": "https://github.com/shayan1998/agentic-workflows",
+  "license": "MIT",
+  "keywords": [
+    "workflows",
+    "skills",
+    "human-in-the-loop",
+    "code-review",
+    "bug-fix",
+    "gitlab",
+    "jira"
+  ],
+  "suggestedPrompts": [
+    "Use awf-explore to map how this repository is structured.",
+    "Use awf-bug-fix to investigate and fix a bug.",
+    "Use awf-pr-review to review my open merge request."
+  ]
+}
