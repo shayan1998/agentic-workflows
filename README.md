@@ -12,6 +12,7 @@ All skills are prefixed with `awf-` (configured in `config/targets.json`) so the
   - [Example Usage](#example-usage)
 - [Requirements](#requirements)
 - [Installation](#installation)
+  - [Install as a Plugin (recommended)](#install-as-a-plugin-recommended)
 - [Install Into a Single Project Only](#install-into-a-single-project-only)
 - [OS-Specific Setup (macOS, Linux, Windows)](#os-specific-setup-macos-linux-windows)
 - [Target Paths](#target-paths-configtargetsjson)
@@ -19,6 +20,7 @@ All skills are prefixed with `awf-` (configured in `config/targets.json`) so the
 - [CLI Reference](#cli-reference)
 - [Design Principles](#design-principles)
 - [Adding a New Workflow](#adding-a-new-workflow)
+- [Releasing](#releasing)
 - [Next Steps (Roadmap)](#next-steps-roadmap)
 
 ---
@@ -67,7 +69,46 @@ To preview how a workflow works right in chat (including its flow diagram) witho
 
 ## Installation
 
-You can install these workflows either **directly from GitHub** (no manual clone) or by **cloning and linking** (best if you want live updates via `git pull` or plan to edit workflows).
+You can install these workflows as a **native plugin** in each agent (recommended), **directly from GitHub** with `npx` (no manual clone), or by **cloning and linking** (best if you want live updates via `git pull` or plan to edit workflows).
+
+### Install as a Plugin (recommended)
+
+Each agent installs and updates the workflows through its own plugin system, straight from this repository.
+
+**Claude Code**
+
+```text
+/plugin marketplace add shayan1998/agentic-workflows
+/plugin install agentic-workflows@agentic-workflows
+```
+
+On Claude Code 2.1.275 or later this also works in one step: `/plugin install agentic-workflows --marketplace shayan1998/agentic-workflows`.
+
+**Codex**
+
+```bash
+codex plugin marketplace add shayan1998/agentic-workflows
+codex plugin add agentic-workflows@agentic-workflows   # or pick it from /plugins inside codex
+```
+
+**Antigravity**
+
+```bash
+agy plugin install https://github.com/shayan1998/agentic-workflows
+```
+
+**Gemini CLI**
+
+```bash
+gemini extensions install https://github.com/shayan1998/agentic-workflows
+```
+
+**Cursor** (now *Grok Build*): Cursor has no way for individuals to install a plugin from a GitHub URL yet. Use [Option A](#option-a--install-directly-from-github-npx) with `--tools cursor`. Teams can import this repository as a team marketplace from the Cursor dashboard.
+
+> **Notes**
+> - In Claude Code and Codex, plugin skills are namespaced: they appear as `agentic-workflows:awf-bug-fix`, and so on.
+> - Use **one install method per agent**. Installing the plugin *and* `npx`/linked copies makes every skill appear twice.
+> - Plugin installs are user-wide. For a single repository, use `--project` with `npx` (see [Install Into a Single Project Only](#install-into-a-single-project-only)), or the agent's own project scope where it has one (e.g. `claude plugin install … --scope project`).
 
 ### Option A — Install directly from GitHub (`npx`)
 
@@ -249,6 +290,23 @@ awf [install|uninstall|list] [options]
    npm run validate
    npm run link
    ```
+
+No plugin manifest changes are needed: every agent discovers `skills/*/SKILL.md` automatically. `npm run validate` also checks that the generated plugin manifests are up to date.
+
+---
+
+## Releasing
+
+Plugin manifests for every agent (`.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`, `.antigravity-plugin/`, `gemini-extension.json`) are **generated** from `package.json` and `config/plugin.json`. Never edit them by hand.
+
+1. Bump `version` in `package.json` (and edit `config/plugin.json` if plugin metadata changed).
+2. Regenerate the manifests:
+   ```bash
+   npm run build:manifests
+   ```
+3. Commit everything. CI fails if the committed manifests don't match the generator.
+
+Claude Code users only receive an update when the version changes, so bump it on every release.
 
 ---
 

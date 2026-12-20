@@ -3,6 +3,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  buildManifests,
+  checkManifests,
+  loadPluginSources,
+  validateManifests,
+} from './lib/manifests.mjs';
+import {
+  REPO_ROOT,
   SKILLS_ROOT,
   loadTargetsConfig,
   parseFrontmatter,
@@ -124,6 +131,18 @@ for (const dirName of dirs) {
   }
 }
 
+// Plugin manifests must be valid and match what the generator produces.
+const manifests = buildManifests(loadPluginSources());
+for (const message of validateManifests(manifests)) {
+  errors.push({ skill: 'manifests', message });
+}
+for (const { path: manifestPath, problem } of checkManifests(REPO_ROOT, manifests)) {
+  errors.push({
+    skill: 'manifests',
+    message: `${manifestPath} is ${problem} — run npm run build:manifests`,
+  });
+}
+
 if (errors.length > 0) {
   console.error(`Validation failed with ${errors.length} error(s):\n`);
   for (const err of errors) {
@@ -132,4 +151,6 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`Validated ${dirs.length} skill(s): ${dirs.join(', ')}`);
+console.log(
+  `Validated ${dirs.length} skill(s): ${dirs.join(', ')} and ${manifests.length} plugin manifest(s)`,
+);

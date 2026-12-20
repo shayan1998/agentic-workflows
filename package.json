@@ -31,6 +31,8 @@
     "link": "node scripts/link.mjs",
     "link:dry": "node scripts/link.mjs --dry-run",
     "unlink": "node scripts/link.mjs --unlink",
-    "uninstall": "node scripts/link.mjs --unlink"
+    "uninstall": "node scripts/link.mjs --unlink",
+    "test": "node --test",
+    "build:manifests": "node scripts/build-manifests.mjs"
   }
 }
